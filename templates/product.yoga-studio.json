@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -105,6 +114,12 @@
           "settings": {
             "text": "One Yoga Studio · Palo Santo retail box"
           }
+        },
+        "klaviyo_star_rating": {
+          "type": "shopify://apps/klaviyo-reviews/blocks/average-rating/db20e365-d984-4ac4-9655-e1588d951ca9",
+          "settings": {
+            "product": "{{product}}"
+          }
         }
       },
       "block_order": [
@@ -118,7 +133,8 @@
         "tag_3",
         "bullet_1",
         "bullet_2",
-        "bullet_3"
+        "bullet_3",
+        "klaviyo_star_rating"
       ]
     },
     "smells": {
@@ -523,6 +539,19 @@
         "card_2",
         "card_3"
       ]
+    },
+    "klaviyo_reviews": {
+      "type": "apps",
+      "blocks": {
+        "klaviyo_reviews_product_reviews_BdVJFX": {
+          "type": "shopify://apps/klaviyo-reviews/blocks/product-reviews/db20e365-d984-4ac4-9655-e1588d951ca9",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "klaviyo_reviews_product_reviews_BdVJFX"
+      ],
+      "settings": {}
     }
   },
   "order": [
@@ -534,6 +563,7 @@
     "policy",
     "faq",
     "scents",
+    "klaviyo_reviews",
     "lineup"
   ]
 }

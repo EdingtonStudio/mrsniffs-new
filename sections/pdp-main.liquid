@@ -67,6 +67,10 @@
           {%- endif -%}
           <div class="pdp-info__title">
             <h1 class="pdp-title" id="pdp-title">{{ display_title }}</h1>
+            {%- assign app_blocks = section.blocks | where: 'type', '@app' -%}
+            {%- for block in app_blocks -%}
+              {% render block %}
+            {%- endfor -%}
             {%- if lede != blank -%}<p class="lede">{{ lede }}</p>{%- endif -%}
           </div>
           {%- assign mf_tags = product.metafields.custom.scent_tags.value -%}
@@ -275,6 +279,7 @@
     { "type": "text", "id": "find_anchor", "label": "Link anchor (without #)", "default": "compare" }
   ],
   "blocks": [
+    { "type": "@app" },
     {
       "type": "tile",
       "name": "Gallery tile",
