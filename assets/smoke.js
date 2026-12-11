@@ -57,24 +57,23 @@
   dot.innerHTML = '<span></span>';
   dot.style.transform = 'translate3d(-100px, -100px, 0)';   // off-screen until the first move
   document.body.append(dot);
-  root.classList.add('has-cursor-dot');
-
-  const INTERACTIVE = 'a, button, summary, label, select, [role="button"], .gallery__item';
-  const TEXTY = 'input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
 
   let mx = -100, my = -100;
   let lastMove = performance.now();
 
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
+  function syncPointer(e) {
+    const mouse = e.pointerType === 'mouse';
+    root.classList.toggle('has-cursor-dot', mouse);
+    // Use the native hand, I-beam or disabled cursor selected by the stylesheet.
+    const custom = mouse && e.target instanceof Element && getComputedStyle(e.target).cursor === 'none';
+    dot.classList.toggle('is-hidden', !custom);
+    if (!custom) return;
     mx = e.clientX; my = e.clientY;
     dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
-    const t = e.target instanceof Element ? e.target : null;
-    const texty = t && t.closest(TEXTY);
-    dot.classList.toggle('is-hidden', !!texty);
-    dot.classList.toggle('is-hover', !texty && !!(t && t.closest(INTERACTIVE)));
-    onMove(e);
-  }, { passive: true });
+  }
+  // Capture also covers forms that stop the event from bubbling.
+  window.addEventListener('pointerover', syncPointer, { capture: true, passive: true });
+  window.addEventListener('pointermove', syncPointer, { capture: true, passive: true });
   window.addEventListener('pointerdown', () => dot.classList.add('is-down'));
   window.addEventListener('pointerup', () => dot.classList.remove('is-down'));
   document.addEventListener('pointerleave', () => dot.classList.add('is-hidden'));
@@ -394,6 +393,15 @@
     wake();
   }
 
+  // Register the simulation only once WebGL is ready. The dot works on its own.
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' && !dot.classList.contains('is-hidden')) {
+      onMove(e);
+    } else {
+      px = py = null;
+    }
+  }, { capture: true, passive: true });
+
   let lastScroll = window.scrollY;
   window.addEventListener('scroll', () => {
     const d = window.scrollY - lastScroll;
@@ -440,7 +448,7 @@
 
     // resting tip: a thin rising thread for a few seconds
     const idle = (now - lastMove) / 1000;
-    if (idle > 0.25 && idle < CFG.THREAD_SECONDS && now - lastThread > 45 && mx >= 0) {
+    if (idle > 0.25 && idle < CFG.THREAD_SECONDS && now - lastThread > 45 && !dot.classList.contains('is-hidden')) {
       lastThread = now;
       const a = CFG.THREAD_ALPHA * Math.min(1, (CFG.THREAD_SECONDS - idle) / 1.5);
       const wobble = Math.sin(now / 340) * 6;

@@ -1127,19 +1127,32 @@ input { font: inherit; }
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 90;
+  /* The signup dialog is at 90000. Both visual layers pass input through. */
+  z-index: 90001;
   pointer-events: none;
 }
 .has-cursor-dot,
 .has-cursor-dot * { cursor: none !important; }
-.has-cursor-dot input:not([type="checkbox"]):not([type="radio"]),
-.has-cursor-dot textarea { cursor: text !important; }
+
+.has-cursor-dot :where(a[href], button, summary, select, label[for], label:has(input),
+  [role="button"], [role="link"], .gallery__item,
+  input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="file"])) {
+  &, & * { cursor: pointer !important; }
+}
+.has-cursor-dot :where(input:not([type]), input:is([type="text"], [type="email"], [type="search"],
+  [type="tel"], [type="url"], [type="password"], [type="number"]), textarea,
+  [contenteditable="true"], [contenteditable=""]) {
+  &, & * { cursor: text !important; }
+}
+.has-cursor-dot :where(:disabled, [aria-disabled="true"]) {
+  &, & * { cursor: default !important; }
+}
 
 .cursor-dot {
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 100;
+  z-index: 90002;
   pointer-events: none;
   will-change: transform;
 }
@@ -1159,18 +1172,8 @@ input { font: inherit; }
     transform 160ms var(--ease-out), opacity 200ms var(--ease-out);
   animation: ember-glow 2.4s ease-in-out infinite;
 }
-/* over links and buttons: the tip opens into a ring */
-.cursor-dot.is-hover span {
-  left: -16px;
-  top: -16px;
-  width: 32px;
-  height: 32px;
-  background: rgba(202, 77, 45, 0.12);
-  border: 1.5px solid var(--c-ember);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 0 14px 2px rgba(202, 77, 45, 0.35);
-}
 .cursor-dot.is-down span { transform: scale(0.7); }
-.cursor-dot.is-hidden span { opacity: 0; }
+.cursor-dot.is-hidden { visibility: hidden; }
 @keyframes ember-glow {
   0%, 100% { filter: brightness(1); }
   50% { filter: brightness(1.35); }
