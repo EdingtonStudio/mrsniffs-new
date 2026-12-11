@@ -300,6 +300,36 @@
     });
   });
 
+  /* Use Klaviyo's own close action for the signup popup's backdrop. */
+  const signupBackdropAt = (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return null;
+    const dialog = target.closest('[role="dialog"][data-kl-scroll-locking-modal]');
+    if (!dialog || target.closest('form, a, button, [role="button"]')) return null;
+    const form = dialog.querySelector('form[data-testid="klaviyo-form-Xz8Dkm"]');
+    if (!form) return null;
+    const { left, right, top, bottom } = form.getBoundingClientRect();
+    const inside = event.clientX >= left && event.clientX < right &&
+      event.clientY >= top && event.clientY < bottom;
+    return inside ? null : dialog;
+  };
+
+  // A drag that begins on the image or in the email field should keep the form open.
+  let pressedBackdrop = null;
+  document.addEventListener('pointerdown', (event) => {
+    pressedBackdrop = event.isPrimary && event.button === 0 ? signupBackdropAt(event) : null;
+  }, true);
+  document.addEventListener('pointercancel', () => { pressedBackdrop = null; }, true);
+  document.addEventListener('click', (event) => {
+    const dialog = pressedBackdrop;
+    pressedBackdrop = null;
+    if (!dialog || signupBackdropAt(event) !== dialog) return;
+    const close = dialog.querySelector('button.klaviyo-close-form');
+    if (!close) return;
+    event.stopPropagation();
+    close.click();
+  }, true);
+
   /* ---- Newsletter: validation + consent, then Klaviyo or Shopify --------
      If Klaviyo keys are set in theme settings, subscribe through Klaviyo's
      client API (no page reload). Otherwise submit the Shopify customer form,
